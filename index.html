@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slots — slot-machine number reels for After Effects</title>
+<link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="images/favicon.png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<meta name="description" content="Slots is a free After Effects panel that turns a number into slot-machine reels. Each digit spins on its own reel, the reels run staggered and land with a bounce, and everything stays adjustable on one effect.">
+<meta name="theme-color" content="#1E2024">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tlatvys-ac.github.io/slots-app/">
+<meta property="og:title" content="Slots — slot-machine number reels for After Effects">
+<meta property="og:description" content="A free After Effects panel: every digit spins on its own reel, the reels run staggered and land with a bounce, and everything stays adjustable.">
+<meta property="og:image" content="https://tlatvys-ac.github.io/slots-app/images/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Slots logo, two gold number reels showing 4 and 2, above a glassy lower-third card reading 42% deliverability, with the 2 still spinning on its reel">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+    :root {
+        --bg: #1E2024;
+        --surface: #2A2D33;
+        --border: #3E424A;
+        --text: #DDD;
+        --text-strong: #FFF;
+        --muted: #9BA1AA;
+        /* the logo: the gold reel frame */
+        --accent: #E8B64A;
+        --accent-hover: #F2C96E;
+        --on-accent: #241A05;
+        --link: #EDC26A;
+    }
+    * { box-sizing: border-box; }
+    html { overflow-x: clip; }
+    body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, "SF Pro Text", "Helvetica Neue", "Segoe UI", sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+        max-width: 660px;
+        margin: 0 auto;
+        padding: 64px 24px 48px;
+    }
+    a { color: var(--link); text-underline-offset: 2px; }
+    a:hover { color: var(--accent-hover); }
+    :focus-visible {
+        outline: 2px solid var(--text-strong);
+        outline-offset: 3px;
+        border-radius: 4px;
+    }
+    h1, h2, h3, .tagline, figcaption { text-wrap: balance; }
+
+    /* ---------------------------------------------------------- hero */
+    .hero {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+    .mark { width: 112px; height: 112px; }
+    h1 {
+        margin: 18px -0.3em 0 0;   /* cancel the trailing letter-spacing so it centers */
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: 0.3em;
+        line-height: 1.2;
+        color: var(--text-strong);
+    }
+    .tagline {
+        margin: 12px 0 0;
+        color: #B4B9C1;
+        font-size: 18px;
+        max-width: 460px;
+    }
+    .buttons {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 28px;
+    }
+    .btn {
+        display: inline-block;
+        min-width: 296px;
+        text-align: center;
+        background: var(--accent);
+        border-radius: 8px;
+        color: var(--on-accent);
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.4;
+        padding: 12px 32px;
+        text-decoration: none;
+        box-shadow: 0 6px 24px rgba(232, 182, 74, 0.22);
+        transition: background-color 120ms, box-shadow 120ms, transform 120ms;
+        white-space: nowrap;
+    }
+    .btn:hover {
+        background: var(--accent-hover);
+        color: var(--on-accent);
+        box-shadow: 0 8px 32px rgba(232, 182, 74, 0.35);
+        transform: translateY(-1px);
+    }
+    .btn:active { transform: none; box-shadow: 0 4px 16px rgba(232, 182, 74, 0.22); }
+    /* the other platform's button: outlined, so the visitor's own stands out */
+    .btn.btn-secondary {
+        background: transparent;
+        color: var(--text-strong);
+        box-shadow: inset 0 0 0 1px var(--accent);
+    }
+    .btn.btn-secondary:hover {
+        background: rgba(232, 182, 74, 0.12);
+        color: var(--text-strong);
+        box-shadow: inset 0 0 0 1px var(--accent-hover);
+    }
+    .btn.btn-secondary small { color: var(--muted); }
+    .btn small {
+        display: block;
+        font-weight: 500;
+        font-size: 12px;
+        color: rgba(36, 26, 5, 0.75);
+    }
+    .hero-notes {
+        margin: 16px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    /* ------------------------------------------------------ sections */
+    section { margin-top: 72px; }
+    h2.divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0 0 24px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--muted);
+    }
+    h2.divider::before, h2.divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+    }
+    h3 {
+        margin: 32px 0 8px;
+        font-size: 17px;
+        font-weight: 700;
+        line-height: 1.4;
+        color: var(--text-strong);
+    }
+    p { margin: 0 0 12px; }
+    .lead { font-size: 17px; }
+    .fine { color: var(--muted); font-size: 14px; }
+    strong { color: var(--text-strong); }
+
+    /* ------------------------------------------------------- gallery */
+    /* Renders break out of the text column. */
+    .gallery {
+        width: min(1080px, calc(100vw - 48px));
+        margin-left: 50%;
+        transform: translateX(-50%);
+    }
+    .gallery h3 {
+        margin: 40px 0 14px;
+        font-size: 13px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        text-align: center;
+    }
+    .gallery h3:first-child { margin-top: 0; }
+    .shots {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+    .shots.three { grid-template-columns: repeat(3, 1fr); }
+    .shots.four { grid-template-columns: repeat(4, 1fr); }
+    @media (max-width: 900px) { .shots.four { grid-template-columns: 1fr 1fr; } }
+    .shots figure { margin: 0; }
+    .shot {
+        display: block;
+        width: 100%;
+        padding: 0;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--surface);
+        overflow: hidden;
+        cursor: zoom-in;
+        transition: border-color 120ms;
+    }
+    .shot:hover { border-color: var(--accent); }
+    .shot:focus-visible { border-radius: 10px; }
+    .shot img {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+    .shots figcaption {
+        margin-top: 8px;
+        font-size: 13px;
+        color: var(--muted);
+        text-align: center;
+    }
+    .shots figcaption strong { font-weight: 600; }
+
+    /* ------------------------------------------------------ features */
+    .features {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .features li {
+        padding: 16px 18px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        font-size: 15px;
+        line-height: 1.5;
+    }
+    .features li strong {
+        display: block;
+        margin-bottom: 2px;
+        font-size: 16px;
+    }
+
+    /* --------------------------------------------------------- setup */
+    .steps {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        counter-reset: step;
+    }
+    .steps li {
+        position: relative;
+        margin-bottom: 16px;
+        padding-left: 44px;
+        counter-increment: step;
+    }
+    .steps li::before {
+        content: counter(step);
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--c);
+        color: var(--on-accent);
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 28px;
+        text-align: center;
+    }
+    .steps li { --c: var(--accent); }
+
+    .callout {
+        margin: 28px 0 0;
+        padding: 16px 20px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--accent);
+        border-radius: 8px;
+        scroll-margin-top: 24px;
+    }
+    .callout h3 { margin: 0 0 6px; font-size: 16px; }
+    .callout p { margin: 0 0 8px; font-size: 15px; }
+    .callout p:last-child { margin-bottom: 0; }
+
+    details {
+        margin-top: 16px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+    }
+    summary {
+        padding: 14px 20px;
+        font-weight: 600;
+        color: var(--text-strong);
+        cursor: pointer;
+        list-style: none;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::before {
+        content: "";
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        margin: 0 12px 2px 0;
+        border-right: 2px solid var(--muted);
+        border-bottom: 2px solid var(--muted);
+        transform: rotate(-45deg);
+        transition: transform 120ms;
+    }
+    details[open] summary::before { transform: rotate(45deg); }
+    .details-body { padding: 0 20px 18px; }
+    .details-body h3 { margin: 12px 0 6px; font-size: 16px; }
+    .details-body h3 ~ h3 { margin-top: 24px; }
+
+    .path {
+        display: flex;
+        align-items: stretch;
+        margin: 8px 0 12px;
+        background: #17191C;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+    }
+    .path code {
+        flex: 1;
+        min-width: 0;
+        padding: 9px 12px;
+        overflow-x: auto;
+        white-space: nowrap;
+        font: 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace;
+        color: var(--text);
+    }
+    .copy {
+        flex: none;
+        padding: 0 14px;
+        border: 0;
+        border-left: 1px solid var(--border);
+        border-radius: 0 6px 6px 0;
+        background: transparent;
+        color: var(--link);
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .copy:hover { background: var(--surface); }
+
+    /* ------------------------------------------------------ lightbox */
+    .lightbox {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(10, 11, 13, 0.92);
+        z-index: 100;
+        cursor: zoom-out;
+        padding: 24px;
+    }
+    .lightbox[hidden] { display: none; }
+    .lightbox img {
+        max-width: 96vw;
+        max-height: 92vh;
+        width: auto;
+        height: auto;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        box-shadow: 0 12px 48px rgba(0, 0, 0, 0.6);
+    }
+    .lightbox-close {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        width: 40px;
+        height: 40px;
+        border: 1px solid var(--border);
+        border-radius: 50%;
+        background: var(--surface);
+        color: var(--text-strong);
+        font-size: 22px;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+    /* --------------------------------------------------- hero image */
+    /* Breaks out of the text column, like the gallery. */
+    .hero-media {
+        position: relative;
+        flex: none;
+        width: min(756px, calc(100vw - 48px));
+        margin-top: 44px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+        background: #16171A;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+    }
+    .hero-media img { display: block; width: 100%; height: auto; }
+    .hero-media video {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+    .video-toggle {
+        position: absolute;
+        right: 14px;
+        bottom: 14px;
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        background: rgba(20, 22, 26, 0.55);
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
+        color: #FFF;
+        cursor: pointer;
+        opacity: 0.75;
+        transition: opacity 120ms;
+    }
+    .video-toggle:hover, .video-toggle:focus-visible { opacity: 1; }
+    .video-toggle:focus-visible { border-radius: 50%; }
+    .video-toggle svg { width: 14px; height: 14px; fill: currentColor; }
+    .video-toggle .icon-play, .video-toggle.paused .icon-pause { display: none; }
+    .video-toggle.paused .icon-play { display: block; }
+    .gallery-note { margin: 20px auto 0; max-width: 660px; text-align: center; }
+
+    /* -------------------------------------------------------- footer */
+    footer {
+        margin-top: 88px;
+        padding-top: 24px;
+        border-top: 1px solid var(--border);
+        text-align: center;
+        color: var(--muted);
+        font-size: 13px;
+    }
+    footer p { margin: 0 0 6px; }
+    footer a { text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+    .sep { margin: 0 6px; opacity: 0.5; }
+
+    @media (max-width: 620px) {
+        .wrap { padding-top: 48px; }
+        .shots, .shots.three, .shots.four, .features { grid-template-columns: 1fr; }
+        section { margin-top: 56px; }
+        /* tall panel shots: don't let them fill a whole phone screen */
+        .shots.three figure { width: min(100%, 320px); margin: 0 auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+    }
+    .steps ul.sub { margin: 6px 0 0; padding-left: 18px; }
+    .steps ul.sub li { padding-left: 0; margin-bottom: 4px; counter-increment: none; }
+    .steps ul.sub li::before { content: none; }
+    code { font: 14px ui-monospace, "SF Mono", Menlo, monospace; color: var(--text-strong); }
+    kbd { font: inherit; }
+    .alt-downloads { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+    <header class="hero">
+        <img class="mark" src="images/logo.svg" alt="" width="112" height="112">
+        <h1>SLOTS</h1>
+        <p class="tagline">Slot-machine number reels for After&nbsp;Effects: every digit spins on its own reel and lands with a bounce</p>
+        <div class="buttons">
+            <a class="btn" id="dl-zxp" href="https://github.com/tlatvys-ac/slots-app/releases/download/v0.1.0/Slots_v0.1.0.zxp">
+                Download Slots
+                <small>After Effects panel (.zxp) · Mac + Windows · free</small>
+            </a>
+        </div>
+        <p class="hero-notes">
+            Installs with a free ZXP installer, which may show a certificate notice.
+            <a href="#unsigned">What to expect</a><br>
+            Download not starting? Get it from the
+            <a href="https://github.com/tlatvys-ac/slots-app/releases/latest">latest release</a>.
+        </p>
+        <div class="hero-media">
+            <video id="hero-video" width="1512" height="840" autoplay muted loop playsinline preload="auto" poster="images/hero-poster.jpg" aria-label="A glassy lower-third card reading 0% deliverability: the tens and ones reels spin up one after the other and land with a small bounce on 42% deliverability. Then a second card counts from $0 to $1,284 raised, the 1 and its comma rolling in from blank as the line widens.">
+                <source src="images/hero.mp4" type="video/mp4">
+            </video>
+            <button class="video-toggle" id="video-toggle" type="button" aria-label="Pause video">
+                <svg class="icon-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" rx="1"/><rect x="9.5" y="2.5" width="3" height="11" rx="1"/></svg>
+                <svg class="icon-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4a.8.8 0 0 0 1.2.7l8.4-5.2a.8.8 0 0 0 0-1.4L5.7 2.1a.8.8 0 0 0-1.2.7z"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <main>
+    <section>
+        <h2 class="divider">About</h2>
+        <p class="lead">Slots builds odometer-style number rigs in After
+        Effects. Each digit sits on its own reel: the old digit rolls off as
+        the new one rolls on, the reels start one after another, and each
+        one lands with a small bounce.</p>
+        <p>It's made for lower-thirds like "42% deliverability", where the
+        number spins and the words stay put. Select a text layer and click
+        <strong>Convert</strong>, or start a fresh rig. Timing and look stay
+        live on one <em>Slots</em> effect, so you can change them at any
+        point.</p>
+    </section>
+
+    <section>
+        <h2 class="divider">What it looks like</h2>
+        <div class="gallery">
+            <h3>The panel</h3>
+            <div class="shots three">
+                <figure>
+                    <button class="shot" type="button" aria-haspopup="dialog">
+                        <picture>
+                            <source type="image/avif" srcset="images/panel-create.avif">
+                            <img src="images/panel-create.png" width="600" height="1456" loading="lazy" decoding="async" alt="The Slots panel with a live preview of $1,284 raised mid-spin, above the Number fields (Start 0, End 1284, Thousands Comma, Prefix $, Suffix raised, Font size 160) and the Motion fields (Mode Count, Duration 2 s, Stagger 0.08 s, Left to Right, Offset, Bounce 25%), and a Create Slots button">
+                        </picture>
+                    </button>
+                    <figcaption><strong>Create Slots</strong> — set the number and the motion, with a live preview</figcaption>
+                </figure>
+                <figure>
+                    <button class="shot" type="button" aria-haspopup="dialog">
+                        <picture>
+                            <source type="image/avif" srcset="images/panel-convert.avif">
+                            <img src="images/panel-convert.png" width="600" height="1456" loading="lazy" decoding="async" alt="The panel with a text layer selected: the form is filled from its text (End 42, Suffix % deliverability), the preview spins 42% deliverability, and the button reads Convert 42% deliverability">
+                        </picture>
+                    </button>
+                    <figcaption><strong>Convert</strong> — turn the selected text layer into a rig</figcaption>
+                </figure>
+                <figure>
+                    <button class="shot" type="button" aria-haspopup="dialog">
+                        <picture>
+                            <source type="image/avif" srcset="images/panel-more.avif">
+                            <img src="images/panel-more.png" width="600" height="1456" loading="lazy" decoding="async" alt="The panel scrolled down with a rig selected: Mode Slot with 2 extra spins, Center out, Stop one by one, and the More section open with Spin up, Slow down, Curvature, Row gap, Speed blur, Mask, Mask height, Mask feather, Align, Leading zeros and Min digits, above an Update Rig button">
+                        </picture>
+                    </button>
+                    <figcaption><strong>More</strong> — easing, curvature, blur, mask and layout</figcaption>
+                </figure>
+            </div>
+
+            <h3>Reels up close</h3>
+            <div class="shots">
+                <figure>
+                    <button class="shot" type="button" aria-haspopup="dialog">
+                        <picture>
+                            <source type="image/avif" srcset="images/mask.avif">
+                            <img src="images/mask.jpg" width="1120" height="700" loading="lazy" decoding="async" alt="A large 4 at rest next to a reel caught between two digits: the outgoing digit is cut off at the top and the incoming one at the bottom, each with a soft feathered edge">
+                        </picture>
+                    </button>
+                    <figcaption><strong>Masked reels</strong> — cut off top and bottom with a soft edge, never faded</figcaption>
+                </figure>
+                <figure>
+                    <button class="shot" type="button" aria-haspopup="dialog">
+                        <picture>
+                            <source type="image/avif" srcset="images/wheel.avif">
+                            <img src="images/wheel.jpg" width="1120" height="700" loading="lazy" decoding="async" alt="The same two reels shown twice with the mask off: at Curvature 0% the five digits on each reel stack flat; at Curvature 100% they bend and squash toward the top and bottom like the face of a wheel">
+                        </picture>
+                    </button>
+                    <figcaption><strong>Curvature</strong> — the reel bends like a wheel (mask off to show it all)</figcaption>
+                </figure>
+                <figure>
+                    <button class="shot" type="button" aria-haspopup="dialog">
+                        <picture>
+                            <source type="image/avif" srcset="images/leading.avif">
+                            <img src="images/leading.jpg" width="1120" height="700" loading="lazy" decoding="async" alt="Counting from 0 to 1,500: a new 1 has almost rolled in at the left, the tip of its comma is rising below the baseline, the hundreds reel is between two digits and the last two reels are blurred with speed">
+                        </picture>
+                    </button>
+                    <figcaption><strong>Leading digits</strong> — the 1 and its comma roll in from blank</figcaption>
+                </figure>
+                <figure>
+                    <button class="shot" type="button" aria-haspopup="dialog">
+                        <picture>
+                            <source type="image/avif" srcset="images/slot.avif">
+                            <img src="images/slot.jpg" width="1120" height="700" loading="lazy" decoding="async" alt="Three reels in Slot mode on their way to 777, each at a different point in its spin, one still blurred">
+                        </picture>
+                    </button>
+                    <figcaption><strong>Slot mode</strong> — extra spins, stopping one by one in random order</figcaption>
+                </figure>
+            </div>
+
+            <h3>Frame by frame</h3>
+            <div class="shots" style="grid-template-columns: 1fr">
+                <figure>
+                    <button class="shot" type="button" aria-haspopup="dialog">
+                        <picture>
+                            <source type="image/avif" srcset="images/strip.avif">
+                            <img src="images/strip.jpg" width="2160" height="304" loading="lazy" decoding="async" alt="Eight frames of 0% counting to 42%, from 0.15 to 2.4 seconds: the tens reel starts first, the ones reel follows a moment later, both blur while they spin fast and settle with a small bounce">
+                        </picture>
+                    </button>
+                    <figcaption><strong>0 → 42</strong> — the reels start one after another and bounce as they land</figcaption>
+                </figure>
+            </div>
+            <p class="fine gallery-note">Every reel here is drawn by the same
+            code the rig's expressions run in After Effects. In your comp the
+            line uses your own font, size and color.</p>
+        </div>
+    </section>
+
+    <section>
+        <h2 class="divider">Features</h2>
+        <ul class="features">
+            <li><strong>A reel for every digit</strong>The old digit rolls off as the new one rolls on. Count mode runs like an odometer; Slot mode takes the short way to each digit, plus as many extra spins as you like</li>
+            <li><strong>Staggered reels</strong>Offset starts the reels one after another; Stop One by One starts them together and lands them in turn. Order: Left to Right, Right to Left, Random or Center Out</li>
+            <li><strong>A bounce on landing</strong>Set how far each reel overshoots, how fast it swings back and how quickly it settles</li>
+            <li><strong>Masked, not faded</strong>Reels are cut off at the top and bottom, with an optional feathered edge. Nothing fades in or out</li>
+            <li><strong>Wheel curvature and speed blur</strong>Digits bend and squash toward the edge of the reel, and blur while they spin fast</li>
+            <li><strong>Leading digits roll in</strong>From 0 to 1,500, the new digits roll in from blank and the line widens to make room. Or keep the width, or show leading zeros</li>
+            <li><strong>Decimals, separators and words</strong>Up to 4 decimals with a period or comma, thousands separators, and a prefix or suffix such as "$" or "% deliverability"</li>
+            <li><strong>Convert a text layer</strong>Select "42% deliverability" and click Convert: the number becomes reels, the words stay text, and the line stays where it was</li>
+            <li><strong>Live and adjustable</strong>Timing and look live on one Slots effect, and Progress is keyframed, so move the keys to retime. Change the structure with Update Rig</li>
+            <li><strong>Your font, size and color</strong>Style the Slots control layer in the Character panel and every reel follows</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2 class="divider">Setup</h2>
+        <ol class="steps">
+            <li><strong>Download Slots.</strong> It's one
+                <code>Slots_v<span class="v">0.1.0</span>.zxp</code> file for
+                both Mac and Windows.</li>
+            <li><strong>Install it.</strong> Open the .zxp with a ZXP installer
+                (<a href="https://aescripts.com/learn/zxp-installer/">aescripts
+                ZXP Installer</a> is free, for Mac and Windows).</li>
+            <li><strong>Open the panel.</strong> Restart After Effects and
+                choose <em>Window&nbsp;→ Extensions&nbsp;→ Slots</em>.</li>
+            <li><strong>Make a rig.</strong> Open a comp. Select a text layer
+                such as "42% deliverability" and click <em>Convert</em>, or
+                select nothing and click <em>Create Slots</em>.</li>
+            <li><strong>Adjust it.</strong> Timing and look are in
+                <em>Effect Controls&nbsp;→ Slots</em> on the <em>Slots</em>
+                control layer (a guide layer at 0% opacity). Select that layer
+                and use the Character panel for font, size and color. To
+                change decimals, separators, prefix or suffix, select the rig,
+                edit the form and click <em>Update Rig</em>.</li>
+        </ol>
+
+        <div class="callout" id="unsigned">
+            <h3>If the installer warns you or won't open</h3>
+            <p>Slots is signed with a self-signed certificate, so your ZXP
+            installer may show an "unverified publisher" notice. That's
+            expected; go ahead and install.</p>
+            <p><strong>macOS:</strong> if the ZXP installer app won't open,
+            right-click it and choose <em>Open</em>. On macOS 15 and later,
+            open <em>System Settings → Privacy &amp; Security</em> instead and
+            click <em>Open Anyway</em>.</p>
+            <p><strong>Windows:</strong> if SmartScreen says it protected
+            your PC, click <em>More info</em>, then <em>Run anyway</em>.</p>
+        </div>
+
+        <details>
+            <summary>Advanced and uninstalling</summary>
+            <div class="details-body">
+                <h3>Installing without a ZXP installer</h3>
+                <p class="fine">Creative Cloud includes Adobe's own
+                command-line installer. Run it with the path to the .zxp
+                (these assume it's in Downloads). On a Mac, in Terminal:</p>
+                <div class="path">
+                    <code id="upia-mac">"/Library/Application Support/Adobe/Adobe Desktop Common/RemoteComponents/UPI/UnifiedPluginInstallerAgent/UnifiedPluginInstallerAgent.app/Contents/MacOS/UnifiedPluginInstallerAgent" --install ~/Downloads/Slots_v0.1.0.zxp</code>
+                    <button class="copy" type="button" data-copy="upia-mac">Copy</button>
+                </div>
+                <p class="fine">On Windows, in Command Prompt:</p>
+                <div class="path">
+                    <code id="upia-win">"C:\Program Files\Common Files\Adobe\Adobe Desktop Common\RemoteComponents\UPI\UnifiedPluginInstallerAgent\UnifiedPluginInstallerAgent.exe" /install "%USERPROFILE%\Downloads\Slots_v0.1.0.zxp"</code>
+                    <button class="copy" type="button" data-copy="upia-win">Copy</button>
+                </div>
+                <h3>Where things go</h3>
+                <p class="fine">Each new rig gets its <em>Slots</em> effect
+                from a small preset that the panel writes here:</p>
+                <div class="path">
+                    <code id="preset-mac">~/Library/Application Support/Slots/presets</code>
+                    <button class="copy" type="button" data-copy="preset-mac">Copy</button>
+                </div>
+                <div class="path">
+                    <code id="preset-win">%APPDATA%\Slots\presets</code>
+                    <button class="copy" type="button" data-copy="preset-win">Copy</button>
+                </div>
+                <p class="fine">Rigs you've already built don't need it: the
+                effect and the expressions are saved in your project.</p>
+                <h3>Uninstalling</h3>
+                <p class="fine">Remove the panel with your ZXP installer, or
+                delete the <em>Slots</em> folder it installed. On a Mac it's in
+                one of these:</p>
+                <div class="path">
+                    <code id="install-mac">/Library/Application Support/Adobe/CEP/extensions/Slots</code>
+                    <button class="copy" type="button" data-copy="install-mac">Copy</button>
+                </div>
+                <div class="path">
+                    <code id="install-mac-user">~/Library/Application Support/Adobe/CEP/extensions/Slots</code>
+                    <button class="copy" type="button" data-copy="install-mac-user">Copy</button>
+                </div>
+                <p class="fine">On Windows, in one of these:</p>
+                <div class="path">
+                    <code id="install-win">C:\Program Files (x86)\Common Files\Adobe\CEP\extensions\Slots</code>
+                    <button class="copy" type="button" data-copy="install-win">Copy</button>
+                </div>
+                <div class="path">
+                    <code id="install-win-user">%APPDATA%\Adobe\CEP\extensions\Slots</code>
+                    <button class="copy" type="button" data-copy="install-win-user">Copy</button>
+                </div>
+            </div>
+        </details>
+    </section>
+
+    <section>
+        <h2 class="divider">Requirements</h2>
+        <p class="fine">After Effects 2022 or later, on macOS or Windows.
+        Slots runs entirely inside After Effects: no accounts, no internet
+        connection, nothing uploaded.</p>
+    </section>
+    </main>
+
+    <footer>
+        <p>Slots <span id="version">v0.1.0</span><span class="sep">·</span><wbr><a href="https://github.com/tlatvys-ac/slots-app/releases">Release notes</a><span class="sep">·</span><wbr>Made&nbsp;by&nbsp;Thomas&nbsp;Latvys</p>
+        <p>More tools:
+            <a href="https://tlatvys-ac.github.io/fluidlab-app/">FluidLab</a><span class="sep">·</span><wbr><a href="https://tlatvys-ac.github.io/refractlab-app/">RefractLab</a><span class="sep">·</span><wbr><a href="https://tlatvys-ac.github.io/anchor-buddy-app/">Anchor&nbsp;Buddy</a><span class="sep">·</span><wbr><a href="https://tlatvys-ac.github.io/transporter-app/">Transporter</a><span class="sep">·</span><wbr><a href="https://tlatvys-ac.github.io/aedoom-app/">AEDoom</a><span class="sep">·</span><wbr><a href="https://tlatvys-ac.github.io/motionref-app/">MotionRef</a><span class="sep">·</span><wbr><a href="https://tlatvys-ac.github.io/meld-app/">Meld</a><span class="sep">·</span><wbr><a href="https://tlatvys-ac.github.io/gradientlab-app/">GradientLab</a><span class="sep">·</span><wbr><a href="https://tlatvys-ac.github.io/cursor-time-app/">Cursor&nbsp;Time</a><span class="sep">·</span><wbr><a href="https://tlatvys-ac.github.io/speedrun-app/">Speedrun</a><span class="sep">·</span><wbr><a href="https://tlatvys-ac.github.io/null-array-app/">Null&nbsp;Array</a>
+        </p>
+    </footer>
+</div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image preview" hidden>
+    <img id="lightbox-img" src="" alt="">
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Close preview">×</button>
+</div>
+
+<script>
+// Click (or Enter/Space on) an image to preview it at full size; click
+// anywhere, press Escape, or use the close button to close. Focus moves
+// into the preview and back to the image that opened it.
+(() => {
+    const box = document.getElementById("lightbox");
+    const big = document.getElementById("lightbox-img");
+    const closeBtn = document.getElementById("lightbox-close");
+    let opener = null;
+    const open = (btn) => {
+        const img = btn.querySelector("img");
+        big.src = img.currentSrc || img.src;
+        big.alt = img.alt;
+        opener = btn;
+        box.hidden = false;
+        document.body.style.overflow = "hidden";
+        closeBtn.focus();
+    };
+    const close = () => {
+        if (box.hidden) return;
+        box.hidden = true;
+        document.body.style.overflow = "";
+        if (opener) opener.focus();
+    };
+    document.querySelectorAll(".shot").forEach((btn) => btn.addEventListener("click", () => open(btn)));
+    box.addEventListener("click", close);
+    document.addEventListener("keydown", (e) => {
+        if (box.hidden) return;
+        if (e.key === "Escape") close();
+        if (e.key === "Tab") { e.preventDefault(); closeBtn.focus(); }
+    });
+})();
+
+// Copy a path or command.
+document.querySelectorAll(".copy").forEach((btn) => {
+    btn.addEventListener("click", () => {
+        const text = document.getElementById(btn.dataset.copy).textContent;
+        const done = () => {
+            btn.textContent = "Copied";
+            setTimeout(() => { btn.textContent = "Copy"; }, 1500);
+        };
+        if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => {});
+    });
+});
+
+// Hero video: a pause/play button, and no autoplay for reduced motion.
+(() => {
+    const video = document.getElementById("hero-video");
+    const btn = document.getElementById("video-toggle");
+    const sync = () => {
+        btn.classList.toggle("paused", video.paused);
+        btn.setAttribute("aria-label", video.paused ? "Play video" : "Pause video");
+    };
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        video.removeAttribute("autoplay");
+        video.pause();
+    }
+    btn.addEventListener("click", () => (video.paused ? video.play() : video.pause()));
+    video.addEventListener("play", sync);
+    video.addEventListener("pause", sync);
+    sync();
+})();
+
+// Keep the version and download link pointing at the latest release
+// automatically; the hardcoded values above are the fallback if this
+// fetch fails.
+fetch("https://api.github.com/repos/tlatvys-ac/slots-app/releases/latest")
+    .then((r) => r.json())
+    .then((rel) => {
+        const v = (rel.tag_name || "").replace(/^v/, "");
+        if (!v) return;
+        document.getElementById("version").textContent = "v" + v;
+        document.querySelectorAll(".v").forEach((el) => { el.textContent = v; });
+        const zxp = (rel.assets || []).find((x) => /\.zxp$/.test(x.name));
+        if (zxp) {
+            document.getElementById("dl-zxp").href = zxp.browser_download_url;
+            ["upia-mac", "upia-win"].forEach((id) => {
+                const el = document.getElementById(id);
+                el.textContent = el.textContent.replace(/Slots_v[\d.]+\.zxp/, zxp.name);
+            });
+        }
+    })
+    .catch(() => {});
+</script>
+</body>
+</html>

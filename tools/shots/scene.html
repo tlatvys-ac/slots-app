@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<!--
+  Slots page renders. Served from ~/Documents/GitHub (so the real panel in
+  ../../../Slots is reachable):  python3 -m http.server 7498 --bind 127.0.0.1
+  Every reel here is drawn from SlotsRig.simulate() (the real
+  Slots/ae-extension/client/lib/rig.js, the same LIB the AE expressions run),
+  the way the panel's own preview draws it (main.js paint): strip lines with
+  their wheel bend and squash, separators, the feathered reel mask. The font
+  is measured like AE does (the "0123456789" rect), so sim units = font px.
+  Speed blur is drawn as a vertical box-ish blur of the rig's Blur value
+  (AE uses its own Blur animator; this is an approximation of the look).
+
+  Scenes (?scene=):
+    hero                 animated (window.frame(t), t in 0..LOOP s), 756x420
+    og                   1200x630 share image
+    panel-create, panel-convert, panel-rig   the REAL panel (client/index.html), 300 wide
+    mask, wheel, leading, slot               reel close-ups (frame(T) picks the moment)
+    strip                frame-by-frame row of 0 -> 42
+    icon                 the logo (&pad=, &bg=)
+-->
+<html><head><meta charset="UTF-8"><style>
+  html,body{margin:0;height:100%}
+  body{font-family:system-ui,-apple-system,"Helvetica Neue",sans-serif;overflow:hidden;position:relative;color:#fff;
+    background:
+      radial-gradient(60% 75% at 88% 8%, rgba(232,182,74,.26), transparent 62%),
+      radial-gradient(55% 70% at 6% 96%, rgba(64,120,190,.30), transparent 62%),
+      linear-gradient(160deg,#1c1e23 0%,#15161a 55%,#101114 100%)}
+  .blob{position:absolute;border-radius:50%;filter:blur(2px)}
+  .card{position:absolute;border-radius:18px;background:rgba(30,32,38,.42);
+    -webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);
+    box-shadow:0 22px 60px rgba(0,0,0,.45)}
+  .card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.25px;pointer-events:none;
+    background:linear-gradient(135deg,rgba(255,214,130,.85),rgba(255,255,255,.14) 40%,rgba(255,255,255,.06) 60%,rgba(110,170,240,.6));
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+  .kicker{position:absolute;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.62)}
+  .card canvas{position:absolute;left:0;top:0}
+  .panel{position:absolute;left:0;top:0;border:0;width:300px;display:block;background:#232323}
+  .tile{position:absolute;inset:0}
+  .tlabel{position:absolute;font-size:12px;font-weight:600;color:rgba(255,255,255,.55);letter-spacing:.04em}
+</style></head><body>
+<script src="../../../Slots/ae-extension/client/lib/ffx.js"></script>
+<script src="../../../Slots/ae-extension/client/lib/rig.js"></script>
+<script>
+const q = new URLSearchParams(location.search);
+const scene = q.get("scene") || "hero";
+const Rig = window.SlotsRig;
+const DPR = window.devicePixelRatio || 1;
+const FAMILY = 'system-ui, -apple-system, "Helvetica Neue", sans-serif';
+const fontOf = (px, w = 600) => `${w} ${px}px ${FAMILY}`;
+
+/* ------------------------------------------------------------------
+   The reel drawer: one Slots line from simulate()
+------------------------------------------------------------------ */
+const measureCtx = document.createElement("canvas").getContext("2d");
+function rectFor(font) {
+  // what the rig measures in AE: sourceRectAtTime() of "0123456789"
+  measureCtx.font = font;
+  const m = measureCtx.measureText("0123456789");
+  return { left: -m.actualBoundingBoxLeft, top: -m.actualBoundingBoxAscent,
+    width: m.actualBoundingBoxLeft + m.actualBoundingBoxRight, height: m.actualBoundingBoxAscent + m.actualBoundingBoxDescent };
+}
+function textW(font, s) { measureCtx.font = font; return s ? measureCtx.measureText(s).width : 0; }
+const scratch = {};
+function layer(name, w, h) {
+  const c = scratch[name] || (scratch[name] = document.createElement("canvas"));
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  const g = c.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h);
+  return [c, g];
+}
+/** Final (landed) geometry of a line: {left, right} in px around the anchor x. */
+function extent(o) {
+  const font = fontOf(o.px, o.weight), rect = rectFor(font);
+  const sim = Rig.simulate(o.settings, 1e6, { rect, progress: 100 });
+  return { left: Math.min(sim.x0, sim.prefixX - textW(font, o.settings.prefix)),
+    right: Math.max(sim.x0 + sim.width, sim.suffixX + textW(font, o.settings.suffix)), sim, rect };
+}
+/**
+ * o: {settings, t, keys | progress, px, weight, color, x, y (baseline, css px), blur}
+ */
+function drawSlots(ctx, o) {
+  const font = fontOf(o.px, o.weight), rect = rectFor(font);
+  const fx = { rect, frameDuration: 1 / 30 };
+  if (o.keys) fx.keys = o.keys;
+  if (typeof o.progress === "number") fx.progress = o.progress;
+  if (o.fx) Object.assign(fx, o.fx);
+  const sim = Rig.simulate(o.settings, o.t, fx), s = o.settings;
+  const rowH = sim.rowH, cyOff = rect.top + rect.height / 2, yc = o.y + cyOff;
+  const W = ctx.canvas.width, H = ctx.canvas.height;
+  ctx.save();
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.font = font; ctx.fillStyle = o.color || "#fff"; ctx.textBaseline = "alphabetic";
+  if (s.prefix) { ctx.textAlign = "right"; ctx.fillText(s.prefix, o.x + sim.prefixX, o.y); }
+  if (s.suffix) { ctx.textAlign = "left"; ctx.fillText(s.suffix, o.x + sim.suffixX, o.y); }
+  // reels on their own layer, so the mask only cuts them
+  const [rc, rx] = layer("reels", W, H);
+  for (const col of sim.columns) {
+    const b = o.blur === false ? 0 : col.blur;   // sim units are font px
+    let taps = [[0, 1]], soften = 0;
+    if (b * DPR > 0.75) {
+      // a vertical smear of +-b: weighted taps, each softened by about the
+      // tap spacing so a long smear doesn't band
+      const n = Math.min(48, Math.max(3, Math.ceil(b * DPR / 1.2) | 1)); let sum = 0; taps = [];
+      for (let i = 0; i < n; i++) { const u = (i / (n - 1)) * 2 - 1, w = 1 - Math.abs(u) * 0.85; taps.push([u * b, w]); sum += w; }
+      taps.forEach((tp) => { tp[1] /= sum; });
+      const step = 2 * b / (n - 1);
+      if (step * DPR > 1.5) soften = Math.min(step * 0.6, rect.height * 0.25);
+    }
+    const [cc, cx] = taps.length > 1 ? layer("col", W, H) : [rc, rx];
+    cx.font = font; cx.fillStyle = o.color || "#fff"; cx.textAlign = "center"; cx.textBaseline = "alphabetic";
+    if (taps.length > 1) cx.globalCompositeOperation = "lighter";
+    cx.filter = soften ? `blur(${(soften * DPR).toFixed(2)}px)` : "none";
+    for (const ln of col.lines) {
+      if (ln.opacity <= 0.01 || ln.scaleY <= 0.01 || !ln.glyph.trim()) continue;
+      for (const [off, w] of taps) {
+        cx.globalAlpha = w * ln.opacity;
+        cx.setTransform(DPR, 0, 0, DPR * ln.scaleY, DPR * (o.x + col.x), DPR * (yc + ln.y * rowH + off));
+        cx.fillText(ln.glyph, 0, -cyOff);
+      }
+    }
+    cx.globalAlpha = 1; cx.globalCompositeOperation = "source-over"; cx.filter = "none"; cx.setTransform(1, 0, 0, 1, 0, 0);
+    if (cc !== rc) rx.drawImage(cc, 0, 0);
+  }
+  rx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  rx.font = font; rx.fillStyle = o.color || "#fff"; rx.textAlign = "center"; rx.textBaseline = "alphabetic";
+  // a separator rolling in with its column goes through the mask too
+  for (const sp of sim.separators) if (Math.abs(sp.y) > 1e-6) rx.fillText(sp.glyph, o.x + sp.x, o.y + sp.y * rowH);
+  if (sim.mask && !o.noMask) {
+    // clear beyond Mask Height, feathered over the last Mask Feather inside it
+    const hm = sim.mask.half * rowH, fm = sim.mask.feather * rowH, top = yc - hm, bot = yc + hm, span = Math.max(bot - top, 1e-3);
+    const g = rx.createLinearGradient(0, top, 0, bot), e = Math.min(0.5, fm / span);
+    g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(e, "rgba(0,0,0,1)");
+    g.addColorStop(1 - e, "rgba(0,0,0,1)"); g.addColorStop(1, "rgba(0,0,0,0)");
+    rx.globalCompositeOperation = "destination-in"; rx.fillStyle = g; rx.fillRect(0, 0, W / DPR, H / DPR);
+    rx.globalCompositeOperation = "source-over";
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(rc, 0, 0);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.textAlign = "center";
+  for (const sp of sim.separators) if (Math.abs(sp.y) <= 1e-6) ctx.fillText(sp.glyph, o.x + sp.x, o.y);
+  ctx.restore();
+  return sim;
+}
+function canvasIn(el, w, h) {
+  const c = document.createElement("canvas");
+  c.width = Math.round(w * DPR); c.height = Math.round(h * DPR);
+  c.style.width = w + "px"; c.style.height = h + "px";
+  el.appendChild(c);
+  return c.getContext("2d");
+}
+
+/* ------------------------------------------------------------------
+   Lower-third cards (hero, og)
+------------------------------------------------------------------ */
+function makeCard(spec) {
+  // spec: {kicker, settings, keys, px, left, bottom | top}
+  const ext = extent(spec), padX = 30, padTop = 22;
+  const capH = ext.rect.height, lineH = capH * 1.9;
+  const w = Math.ceil(padX + (ext.right - ext.left) + padX), h = Math.ceil(padTop + 18 + 12 + lineH + 14);
+  const el = document.createElement("div");
+  el.className = "card";
+  Object.assign(el.style, { left: spec.left + "px", width: w + "px", height: h + "px" });
+  if (spec.top != null) el.style.top = spec.top + "px"; else el.style.bottom = spec.bottom + "px";
+  el.innerHTML = `<div class="kicker" style="left:${padX}px;top:${padTop}px">${spec.kicker}</div>`;
+  document.body.appendChild(el);
+  const ctx = canvasIn(el, w, h);
+  const base = padTop + 18 + 12 + lineH / 2 + capH / 2;
+  const draw = (t) => {
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    drawSlots(ctx, { settings: spec.settings, t, keys: spec.keys, px: spec.px, x: padX - ext.left, y: base });
+  };
+  return { el, draw, w, h };
+}
+
+const CARD_A = { kicker: "Campaign report", px: 64,
+  settings: { start: 0, end: 42, suffix: "% deliverability" }, keys: [[0.45, 0], [2.25, 100]] };
+const CARD_B = { kicker: "Spring fundraiser", px: 64,
+  settings: { start: 0, end: 1284, thousands: ",", prefix: "$", suffix: " raised" }, keys: [[4.75, 0], [6.65, 100]] };
+
+window.LOOP = 9;
+function heroScene() {
+  blobs([[610, 70, 220, "rgba(232,182,74,.42)"], [110, 250, 190, "rgba(70,140,220,.42)"], [520, 330, 130, "rgba(232,140,74,.3)"]]);
+  const a = makeCard(Object.assign({ left: 48, bottom: 56 }, CARD_A));
+  const b = makeCard(Object.assign({ left: 48, bottom: 56 }, CARD_B));
+  const ease = (p) => p <= 0 ? 0 : p >= 1 ? 1 : p * p * (3 - 2 * p);
+  // card on screen: [in start, in end, out start, out end]; card A wraps around the loop
+  const vis = (t, i0, i1, o0, o1) => Math.min(ease((t - i0) / (i1 - i0)), 1 - ease((t - o0) / (o1 - o0)));
+  window.frame = (t) => {
+    t = ((t % LOOP) + LOOP) % LOOP;
+    const va = t > 8 ? ease((t - 8.55) / 0.4) : vis(t, -1, 0, 3.95, 4.3);
+    const vb = vis(t, 4.3, 4.65, 8.15, 8.5);
+    for (const [c, v, tt] of [[a, va, t > 8 ? 0 : t], [b, vb, t]]) {
+      c.el.style.opacity = v.toFixed(3);
+      c.el.style.transform = `translateY(${((1 - v) * 10).toFixed(2)}px)`;
+      c.el.style.visibility = v > 0.001 ? "visible" : "hidden";
+      if (v > 0.001) c.draw(tt);
+    }
+  };
+  frame(0);
+  window.ready = true;
+}
+function blobs(list) {
+  for (const [x, y, r, c] of list) {
+    const d = document.createElement("div"); d.className = "blob";
+    Object.assign(d.style, { left: x - r + "px", top: y - r + "px", width: 2 * r + "px", height: 2 * r + "px",
+      background: `radial-gradient(circle, ${c}, transparent 70%)` });
+    document.body.appendChild(d);
+  }
+}
+
+function ogScene() {
+  blobs([[1010, 90, 330, "rgba(232,182,74,.5)"], [180, 560, 280, "rgba(70,140,220,.4)"]]);
+  const head = document.createElement("div");
+  head.innerHTML = `<div style="position:absolute;left:84px;top:84px;display:flex;align-items:center;gap:28px">
+      <img src="../../images/logo.svg" style="width:124px;height:124px">
+      <div><div style="color:#fff;font-size:60px;font-weight:700;letter-spacing:.24em;line-height:1.1">SLOTS</div>
+      <div style="color:#c3c7ce;font-size:27px;margin-top:8px">Slot-machine number reels for After Effects</div></div></div>`;
+  document.body.appendChild(head);
+  const c = makeCard(Object.assign({}, CARD_A, { px: 96, left: 84, top: 300 }));
+  window.frame = (t) => c.draw(t);
+  frame(+(q.get("t") || 1.7));
+  window.ready = true;
+}
+
+/* ------------------------------------------------------------------
+   Close-ups: one big line, centred
+------------------------------------------------------------------ */
+function tileScene(o) {
+  if (o.blobs) blobs(o.blobs);
+  const Wc = innerWidth, Hc = innerHeight;
+  const ctx = canvasIn(document.body, Wc, Hc);
+  ctx.canvas.style.position = "absolute"; ctx.canvas.style.left = "0"; ctx.canvas.style.top = "0";
+  const ext = extent(o), capH = ext.rect.height;
+  const x = Wc / 2 - (ext.left + ext.right) / 2, y = Hc / 2 + capH / 2 + (o.dy || 0);
+  window.frame = (t) => {
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    drawSlots(ctx, Object.assign({}, o, { t, x, y }));
+  };
+  frame(o.t || 0);
+  window.ready = true;
+}
+const TILE_BLOBS = [[470, 40, 200, "rgba(232,182,74,.32)"], [60, 330, 180, "rgba(70,140,220,.3)"]];
+
+/* the same frozen reel at Curvature 0% and 100%, Mask off so the whole strip shows */
+function wheelScene() {
+  blobs(TILE_BLOBS);
+  const Wc = innerWidth, Hc = innerHeight, ctx = canvasIn(document.body, Wc, Hc);
+  ctx.canvas.style.position = "absolute"; ctx.canvas.style.left = "0"; ctx.canvas.style.top = "0";
+  const px = 50;
+  [[0, "Curvature 0%"], [100, "Curvature 100%"]].forEach(([cv, label], i) => {
+    const o = { px, settings: { start: 0, end: 70, curvature: cv, mask: false }, progress: 49.2 };
+    const ext = extent(o), capH = ext.rect.height, cx = Wc * (i ? 0.72 : 0.28);
+    drawSlots(ctx, Object.assign(o, { t: 0, x: cx - (ext.left + ext.right) / 2, y: Hc / 2 - 10 + capH / 2 }));
+    const lab = document.createElement("div"); lab.className = "tlabel";
+    Object.assign(lab.style, { left: cx - 100 + "px", width: "200px", textAlign: "center", bottom: "18px", fontSize: "13px" });
+    lab.textContent = label;
+    document.body.appendChild(lab);
+  });
+  window.frame = () => {};
+  window.ready = true;
+}
+
+/* frame-by-frame row: 0 -> 42 */
+function stripScene() {
+  const times = [0.15, 0.35, 0.55, 0.75, 0.95, 1.15, 1.45, 2.4];
+  const n = times.length, gap = 12, m = 2, Wc = innerWidth, Hc = innerHeight, cw = (Wc - 2 * m - gap * (n - 1)) / n;
+  const set = { start: 0, end: 42, suffix: "%" }, px = 50;
+  const ext = extent({ settings: set, px }), capH = ext.rect.height;
+  times.forEach((t, i) => {
+    const box = document.createElement("div");
+    box.className = "card";
+    Object.assign(box.style, { left: m + i * (cw + gap) + "px", top: m + "px", width: cw + "px", height: Hc - 30 + "px", borderRadius: "12px" });
+    document.body.appendChild(box);
+    const ctx = canvasIn(box, cw, Hc - 30);
+    drawSlots(ctx, { settings: set, t, keys: [[0, 0], [1.8, 100]], px, x: cw / 2 - (ext.left + ext.right) / 2, y: (Hc - 30) / 2 + capH / 2 });
+    const lab = document.createElement("div"); lab.className = "tlabel";
+    Object.assign(lab.style, { left: m + i * (cw + gap) + "px", width: cw + "px", top: Hc - 22 + "px", textAlign: "center" });
+    lab.textContent = t.toFixed(2) + " s";
+    document.body.appendChild(lab);
+  });
+  document.body.style.background = "#1E2024";
+  window.ready = true;
+}
+
+/* ------------------------------------------------------------------
+   The REAL panel, host stubbed (comp + selection), clock frozen
+------------------------------------------------------------------ */
+const PANEL_DIR = "../../../Slots/ae-extension/client/";
+window.NOW_MS = 0;
+window.SEL = null;
+window.hostReply = (script) => /^SLOT_probe/.test(script)
+  ? JSON.stringify({ ok: true, comp: { name: "Lower Third", width: 1920, height: 1080, fps: 30, time: 0 }, selection: window.SEL })
+  : JSON.stringify({ ok: true, layer: "Slots", warnings: [] });
+async function panelScene(stored, sel, setup) {
+  document.body.style.background = "#232323";
+  localStorage.clear();
+  if (stored) localStorage.setItem("slots.settings.2", JSON.stringify(stored));
+  window.SEL = sel || null;
+  const html = await (await fetch(PANEL_DIR + "index.html")).text();
+  const stub = `<base href="${new URL(PANEL_DIR, location.href).href}"><script>
+    Date.now = function () { return parent.NOW_MS; };
+    window.__adobe_cep__ = { evalScript: function (s, cb) { var r = parent.hostReply(s); setTimeout(function () { cb(r); }, 0); },
+      getSystemPath: function () { return ""; }, getHostEnvironment: function () { return "{}"; } };
+  <\/script>`;
+  const f = document.createElement("iframe");
+  f.className = "panel";
+  f.style.height = innerHeight + "px";
+  f.srcdoc = html.replace("<head>", "<head>" + stub);
+  document.body.appendChild(f);
+  await new Promise((ok) => { f.onload = ok; });
+  await new Promise((ok) => setTimeout(ok, 1300));   // first probe + selection load
+  const d = f.contentDocument, w = f.contentWindow;
+  if (setup) await setup(w, d);
+  await new Promise((ok) => setTimeout(ok, 300));
+  window.panelHeight = Math.ceil(d.querySelector(".foot").getBoundingClientRect().bottom);
+  window.frame = (t) => new Promise((ok) => { window.NOW_MS = t * 1000; setTimeout(ok, 120); });
+  window.ready = true;
+}
+
+/* ------------------------------------------------------------------ */
+if (scene === "hero") heroScene();
+else if (scene === "og") ogScene();
+else if (scene === "strip") stripScene();
+else if (scene === "mask") tileScene({ blobs: TILE_BLOBS, px: 150, settings: { start: 0, end: 42, maskFeather: 30 }, keys: [[0, 0], [1.8, 100]], t: 1.3 });
+else if (scene === "wheel") wheelScene();
+else if (scene === "leading") tileScene({ blobs: TILE_BLOBS, px: 120, settings: { start: 0, end: 1500, thousands: "," }, keys: [[0, 0], [3.5, 100]], t: 1.4 });
+else if (scene === "slot") tileScene({ blobs: TILE_BLOBS, px: 130, settings: { start: 0, end: 777, mode: "slot", spins: 2, staggerOrder: "random", staggerMode: "stop", stagger: 0.25 }, keys: [[0, 0], [2, 100]], t: 1.3 });
+else if (scene === "panel-create") panelScene({ start: 0, end: 1284, thousands: ",", prefix: "$", suffix: " raised", fontSize: 160 });
+else if (scene === "panel-convert") panelScene(null, { type: "text", name: "42% deliverability", text: "42% deliverability" },
+  async (w, d) => { d.getElementById("use-text").click(); });
+else if (scene === "panel-rig") panelScene(null, {
+    type: "rig", name: "Slots",
+    settings: { start: 0, end: 98.6, decimals: 1, decimalMark: ".", thousands: "", minDigits: 1, prefix: "", suffix: "% uptime" },
+    values: { mode: "slot", spins: 2, stagger: 0.12, staggerOrder: "center", staggerMode: "stop", bounce: 30, curvature: 60, speedBlur: 50,
+      mask: true, maskHeight: 110, maskFeather: 20, align: "left", leadingZeros: "collapse" },
+    keyed: ["progress"] },
+  async (w, d) => {
+    d.querySelector(".group.collapsible h3.toggle").click();
+    // a docked panel shorter than the form, scrolled down to More
+    if (q.get("scroll")) w.scrollTo(0, 1e5);
+  });
+else if (scene === "icon") {
+  document.body.style.background = q.get("bg") || "transparent"; document.documentElement.style.background = "transparent";
+  const pad = +(q.get("pad") || 0);
+  document.body.innerHTML = `<img src="../../images/logo.svg" style="position:absolute;left:${pad}px;top:${pad}px;width:calc(100% - ${2 * pad}px);height:calc(100% - ${2 * pad}px)">`;
+  window.ready = true;
+}
+</script>
+</body></html>
