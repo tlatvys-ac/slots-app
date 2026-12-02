@@ -10,8 +10,9 @@ Built to the shared download-site rules (reference:
 
 ## Images
 
-- `logo.svg` / `favicon.svg`: the panel's own logo, from
-  `Slots/ae-extension/client/logo.svg`. The PNG icons are Chrome renders of it.
+- `slots-logo.svg` (icon + wordmark), `slots-icon.svg`, `favicon.svg`/`.ico`,
+  `favicon-32.png`, `apple-touch-icon.png`: the brand kit from Claude Design
+  (`slots-brand.zip`, 2026-12-01). Copied as-is, not rendered.
 - Everything else is rendered in headless Chrome from the REAL Slots code
   (the `Slots` checkout next to this one): the reels come from
   `SlotsRig.simulate()` in `client/lib/rig.js` (the same LIB the rig's
@@ -35,8 +36,6 @@ Built to the shared download-site rules (reference:
        (each scene picks its own moment)
      - frame strip: `node render.mjs strip 1080 152 strip.png`
      - share image: `DPR=1 node render.mjs og 1200 630 og.png`
-     - icons: `TRANSPARENT=1 DPR=1 node render.mjs icon 32 32 icon-32.png` (and 64);
-       `DPR=1 node render.mjs "icon&bg=%231E2024&pad=14" 180 180 apple-touch-icon.png`
   4. `./encode.sh /tmp/slots-shots/final` writes `images/`: AVIF via
      `avifenc -s 4 -y 420 --cicp 1/13/1 -r full` (q65 renders, q75 panel),
      plus the smaller of JPEG q85 / PNG as the fallback.

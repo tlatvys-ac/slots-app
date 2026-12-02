@@ -20,7 +20,4 @@ for n in panel-create panel-convert panel-more; do avif $n 75; fallback $n; done
 sips -s format jpeg -s formatOptions 85 "$SRC/hero-poster.png" --out "$OUT/hero-poster.jpg" >/dev/null
 sips -s format jpeg -s formatOptions 85 "$SRC/og.png" --out "$OUT/og.jpg" >/dev/null
 cp "$SRC/hero.mp4" "$OUT/hero.mp4"
-cp "$SRC/icon-32.png" "$OUT/favicon-32.png"
-cp "$SRC/icon-64.png" "$OUT/favicon.png"
-cp "$SRC/apple-touch-icon.png" "$OUT/apple-touch-icon.png"
 ls -l "$OUT"

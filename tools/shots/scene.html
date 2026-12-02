@@ -210,10 +210,9 @@ function blobs(list) {
 function ogScene() {
   blobs([[1010, 90, 330, "rgba(232,182,74,.5)"], [180, 560, 280, "rgba(70,140,220,.4)"]]);
   const head = document.createElement("div");
-  head.innerHTML = `<div style="position:absolute;left:84px;top:84px;display:flex;align-items:center;gap:28px">
-      <img src="../../images/logo.svg" style="width:124px;height:124px">
-      <div><div style="color:#fff;font-size:60px;font-weight:700;letter-spacing:.24em;line-height:1.1">SLOTS</div>
-      <div style="color:#c3c7ce;font-size:27px;margin-top:8px">Slot-machine number reels for After Effects</div></div></div>`;
+  head.innerHTML = `<div style="position:absolute;left:84px;top:72px;display:flex;flex-direction:column;align-items:flex-start;gap:18px">
+      <img src="../../images/slots-logo.svg" style="width:360px;height:auto">
+      <div style="color:#c3c7ce;font-size:27px;line-height:1.3;white-space:nowrap">Slot-machine number reels for After Effects</div></div>`;
   document.body.appendChild(head);
   const c = makeCard(Object.assign({}, CARD_A, { px: 96, left: 84, top: 300 }));
   window.frame = (t) => c.draw(t);
@@ -341,7 +340,7 @@ else if (scene === "panel-rig") panelScene(null, {
 else if (scene === "icon") {
   document.body.style.background = q.get("bg") || "transparent"; document.documentElement.style.background = "transparent";
   const pad = +(q.get("pad") || 0);
-  document.body.innerHTML = `<img src="../../images/logo.svg" style="position:absolute;left:${pad}px;top:${pad}px;width:calc(100% - ${2 * pad}px);height:calc(100% - ${2 * pad}px)">`;
+  document.body.innerHTML = `<img src="../../images/slots-icon.svg" style="position:absolute;left:${pad}px;top:${pad}px;width:calc(100% - ${2 * pad}px);height:calc(100% - ${2 * pad}px)">`;
   window.ready = true;
 }
 </script>

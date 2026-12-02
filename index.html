@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Slots — slot-machine number reels for After Effects</title>
+<link rel="icon" href="images/favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
-<link rel="icon" type="image/png" sizes="64x64" href="images/favicon.png">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <meta name="description" content="Slots is a free After Effects panel that turns a number into slot-machine reels. Each digit spins on its own reel, the reels run staggered and land with a bounce, and everything stays adjustable on one effect.">
 <meta name="theme-color" content="#1E2024">
@@ -17,7 +17,7 @@
 <meta property="og:image" content="https://tlatvys-ac.github.io/slots-app/images/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The Slots logo, two gold number reels showing 4 and 2, above a glassy lower-third card reading 42% deliverability, with the 2 still spinning on its reel">
+<meta property="og:image:alt" content="The Slots logo, a gold tile with three reels showing 777, above a glassy lower-third card reading 42% deliverability, with the 2 still spinning on its reel">
 <meta name="twitter:card" content="summary_large_image">
 <style>
     :root {
@@ -65,17 +65,11 @@
         align-items: center;
         text-align: center;
     }
-    .mark { width: 112px; height: 112px; }
-    h1 {
-        margin: 18px -0.3em 0 0;   /* cancel the trailing letter-spacing so it centers */
-        font-size: 28px;
-        font-weight: 700;
-        letter-spacing: 0.3em;
-        line-height: 1.2;
-        color: var(--text-strong);
-    }
+    h1.logo { margin: 0; line-height: 0; }
+    h1.logo img { display: block; width: 260px; height: auto; }
+    @media (max-width: 480px) { h1.logo img { width: 180px; } }
     .tagline {
-        margin: 12px 0 0;
+        margin: 22px 0 0;
         color: #B4B9C1;
         font-size: 18px;
         max-width: 460px;
@@ -462,8 +456,7 @@
 <body>
 <div class="wrap">
     <header class="hero">
-        <img class="mark" src="images/logo.svg" alt="" width="112" height="112">
-        <h1>SLOTS</h1>
+        <h1 class="logo"><img src="images/slots-logo.svg" alt="Slots" width="260" height="70"></h1>
         <p class="tagline">Slot-machine number reels for After&nbsp;Effects: every digit spins on its own reel and lands with a bounce</p>
         <div class="buttons">
             <a class="btn" id="dl-zxp" href="https://github.com/tlatvys-ac/slots-app/releases/download/v0.1.0/Slots_v0.1.0.zxp">

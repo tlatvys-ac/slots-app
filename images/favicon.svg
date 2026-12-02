@@ -1,14 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
-  <rect x="2" y="5" width="28" height="22" rx="5" fill="#2c2c2c" stroke="#E8B64A" stroke-width="2"/>
-  <rect x="6" y="9" width="9" height="14" rx="2" fill="#141414"/>
-  <rect x="17" y="9" width="9" height="14" rx="2" fill="#141414"/>
-  <g font-family="Helvetica,Arial,sans-serif" font-weight="700" text-anchor="middle">
-    <text x="10.5" y="13" font-size="5" fill="#E8B64A" opacity=".35">3</text>
-    <text x="10.5" y="20.5" font-size="9" fill="#E8B64A">4</text>
-    <text x="10.5" y="27" font-size="5" fill="#E8B64A" opacity=".35">5</text>
-    <text x="21.5" y="13" font-size="5" fill="#E8B64A" opacity=".35">1</text>
-    <text x="21.5" y="20.5" font-size="9" fill="#E8B64A">2</text>
-    <text x="21.5" y="27" font-size="5" fill="#E8B64A" opacity=".35">3</text>
-  </g>
-  <rect x="6" y="9" width="20" height="14" rx="2" fill="none" stroke="#000" stroke-opacity=".5"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140" width="140" height="140" role="img" aria-label="Slots"><rect width="140" height="140" rx="30" fill="#E8B64A"/><rect x="17" y="30" width="30" height="80" rx="6" fill="#16171A"/><rect x="55" y="30" width="30" height="80" rx="6" fill="#16171A"/><rect x="93" y="30" width="30" height="80" rx="6" fill="#16171A"/><g fill="#E8B64A"><path d="M27.036 82.0V81.116Q27.036 79.79 27.240000000000002 78.855Q27.444000000000003 77.92 28.124000000000002 76.73L36.114000000000004 62.62V62.07599999999999H23.466V58.2H40.602000000000004V63.367999999999995L32.17 78.43Q31.728 79.212 31.558 79.82400000000001Q31.388 80.436 31.388 81.32V82.0Z"/></g><g fill="#E8B64A"><path d="M65.036 76.0V75.116Q65.036 73.79 65.24000000000001 72.855Q65.444 71.92 66.124 70.73L74.114 56.62V56.07599999999999H61.466V52.2H78.602V57.367999999999995L70.17 72.43Q69.72800000000001 73.212 69.558 73.82400000000001Q69.388 74.436 69.388 75.32V76.0Z"/></g><g fill="#E8B64A"><path d="M103.036 86.0V85.116Q103.036 83.79 103.24 82.855Q103.44399999999999 81.92 104.124 80.73L112.11399999999999 66.62V66.076H99.466V62.2H116.60199999999999V67.368L108.16999999999999 82.43Q107.728 83.212 107.55799999999999 83.82400000000001Q107.38799999999999 84.436 107.38799999999999 85.32V86.0Z"/></g></svg>
